@@ -1314,4 +1314,28 @@ InstallGlobalFunction(MoveToSmallestStandardField, function(a)
     return PreImageElm(Embedding(F, Fa), a);
   fi;
 end);
+InstallOtherMethod(\in, ["IsStandardFiniteFieldElement", 
+                         "IsStandardFiniteField"], SUM_FLAGS+3,
+function(x, F)
+  return Size(F) mod Size(DefaultField(x)) = 0;
+end);
+InstallOtherMethod(\in, ["IsFFE", 
+                         "IsStandardFiniteField"], SUM_FLAGS+3,
+function(x, F)
+  local K;
+  K := DefaultField(x);
+  return IsStandardPrimeField(K) and
+         Size(F) mod Size(K) = 0;
+end);
+
+InstallOtherMethod(IsSubset, ["IsStandardFiniteField",
+                              "IsStandardPrimeField"],
+function(K, L)
+  return Size(K) mod Size(L) = 0;
+end);
+InstallOtherMethod(IsSubset, ["IsStandardFiniteField",
+                              "IsStandardFiniteField"],
+function(K, L)
+  return Size(K) mod Size(L) = 0;
+end);
 

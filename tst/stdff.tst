@@ -223,4 +223,18 @@ gap> l[6] * Z(5)^2;
 ZZ(5,30,[2,2,2,3,2,1,1,3,1,1,4,3,3,4,0,4,3,1,0,0,1,0,3,3,4,3,2,4,1,4])
 gap> l[6] + Z(5)^2;
 ZZ(5,30,[2,3,3,2,3,4,4,2,4,4,1,2,2,1,0,1,2,4,0,0,4,0,2,2,1,2,3,1,4,1])
+
+# containment
+gap> K := FF(3,2);
+FF(3, 2)
+gap> L := FF(3,6);
+FF(3, 6)
+gap> PrimitiveElement(GF(3)) in K;
+true
+gap> PrimitiveElement(K) in L;
+true
+gap> IsSubset(L,K);
+true
+gap> IsSubset(K,L);
+false
 gap> STOP_TEST("Standard FF", 0);
