@@ -34,9 +34,10 @@
 </Section>
 
 <Section Label="sec:DLog">
-<Heading>Discrete logarithms</Heading>
+<Heading>Discrete logarithms and square roots</Heading>
 
 <#Include Label="DLog">
+<#Include Label="FFSqrt">
 
 </Section>
 

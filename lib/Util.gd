@@ -37,3 +37,13 @@ DeclareGlobalFunction("StandardFrobeniusCharacterValue");
 DeclareOperation("Degree", [IsPolynomial, IsObject]);
 DeclareOperation("Indets", [IsObject]);
 
+# efficient square roots in finite fields (works also for GF(q))
+DeclareOperation("FFSqrt", [IsField and IsFinite, IsMultiplicativeElement]);
+DeclareAttribute("FFSqrtContext", IsField and IsFinite);
+DeclareOperation("FFSqrtContext", [IsField and IsFinite, IsString]);
+DeclareGlobalFunction("FFSqrtTSData");
+DeclareGlobalFunction("FFSqrtCipolla");
+
+
+
+

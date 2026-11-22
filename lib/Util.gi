@@ -1138,3 +1138,266 @@ InstallMethod(Indets, ["IsObject"], function(l)
   od;
   return res;
 end);
+
+##  Computing square roots in finite fields:
+##  This uses the standard algorithms by Tonelli-Shanks or Cipolla (only
+##  if the 2-part of the multiplicative group is big), depending on the field.
+##  Even in small fields this seems to beat the naive method with LogFFE.
+##  Of course, simple cases like characteristic 2, or q = 5 mod 8 are detected.
+
+##  <#GAPDoc Label="FFSqrt">
+##  <ManSection>
+##  <Func Name="FFSqrt" Arg="F, x"/>
+##  <Returns>an element of <A>F</A> or <K>fail</K></Returns>
+##  <Description>
+##  The argument <A>F</A> is a finite field and <A>x</A> an element of
+##  <A>F</A>. If <A>x</A> is a square in <A>F</A> this function returns a
+##  square root <C>y</C> of <A>x</A>, otherwise <K>fail</K>. If <A>x</A> is
+##  a nonzero square and the characteristic of <A>F</A> is odd, then this is not
+##  unique and <C>-y</C> is the other square root.
+##  <P/>
+##  The algorithm used depends on the field: the task is trivial if
+##  <M>|<A>F</A>|</M> is even, or 3 mod 4 or 5 mod 8. When 
+##  <M>|<A>F</A>| - 1</M> has a big 2-part then Cipolla's algorithm is used,
+##  otherwise the Tonelli-Shanks algorithm.
+##  
+##  <Example>gap> F := GF(23, 18);
+##  GF(23^18)
+##  gap> x := PrimitiveRoot(F)^849234796;;
+##  gap> FFSqrt(F, x)^2 = x;
+##  true
+##  gap> x := PrimitiveRoot(F)^38539857387;;
+##  gap> FFSqrt(F, x);
+##  fail
+##  gap> F := FF(7,100);
+##  FF(7, 100)
+##  gap> x := PrimitiveRoot(F)^(2*(3^29-2));;
+##  gap> FFSqrt(F, x)^2 = x;
+##  true
+##  </Example>
+##  </Description>
+##  </ManSection>
+##  <#/GAPDoc>
+
+##  A helper to cache the appropriate method in the field.
+##  Method "auto" uses heuristic, can also force "tonelli" or "cipolla".
+InstallMethod(FFSqrtContext, ["IsField and IsFinite", "IsString"],
+function(F, method)
+    local C, p, q, s, t;
+
+    if not IsField(F) or not IsFinite(F) then
+        Error("F must be a finite field");
+    fi;
+    if not (method in ["auto", "tonelli", "cipolla"]) then
+        Error("method must be \"auto\", \"tonelli\", or \"cipolla\"");
+    fi;
+
+    p := Characteristic(F);
+    q := Size(F);
+
+    C := rec(
+        field := F,
+        p := p,
+        q := q,
+        zero := Zero(F),
+        one := One(F)
+    );
+
+    if p = 2 then
+        C.method := "char2";
+        return C;
+    fi;
+
+    # q - 1 = 2^s * t, with t odd.
+    s := 0;
+    t := q - 1;
+    while t mod 2 = 0 do
+        s := s + 1;
+        t := QuoInt(t, 2);
+    od;
+
+    C.s := s;
+    C.t := t;
+    C.half := QuoInt(q - 1, 2);
+    C.method := method;
+
+    if method = "auto" then
+        if s = 1 then
+            C.method := "mod4";
+        elif s = 2 then
+            C.method := "mod8";
+        elif s * s > 32 * (LogInt(q, 2) + 1) then
+            # Heuristic crossover, not a universal performance bound.
+            C.method := "cipolla";
+        else
+            C.method := "tonelli";
+            FFSqrtTSData(C);
+        fi;
+    fi;
+
+    return C;
+end);
+# attribute
+InstallMethod(FFSqrtContext, ["IsField and IsFinite"],
+  F-> FFSqrtContext(F, "auto"));
+
+# helper
+InstallGlobalFunction("FFSqrtTSData", function(C)
+    local z, P, j;
+
+    if IsBound(C.powers) then
+        return;
+    fi;
+
+    # Find c of order exactly 2^s.
+    # P[j] = c^(2^(j-1)), so P[s] must equal -1.
+    repeat
+        repeat
+            z := Random(C.field);
+        until z <> C.zero;
+
+        P := [z ^ C.t];
+        for j in [2 .. C.s] do
+            Add(P, P[j-1] * P[j-1]);
+        od;
+    until P[C.s] = -C.one;
+
+    C.powers := P;
+end);
+
+# helper for case Cipolla
+InstallGlobalFunction("FFSqrtCipolla", function(C, a)
+    local b, d, n, bits, bit, r, u, v;
+
+    # The public wrapper handles a = 0.
+    repeat
+        b := Random(C.field);
+        d := b * b - a;
+
+        if d = C.zero then
+            return b;
+        fi;
+    until d ^ C.half = -C.one;
+
+    # Cache binary digits of (q+1)/2, most significant first.
+    if not IsBound(C.cipollaBits) then
+        n := QuoInt(C.q + 1, 2);
+        bits := [];
+        while n > 0 do
+            Add(bits, n mod 2);
+            n := QuoInt(n, 2);
+        od;
+        C.cipollaBits := Reversed(bits);
+    fi;
+
+    # Accumulator r + u*U, where U^2 = d.
+    r := C.one;
+    u := C.zero;
+
+    for bit in C.cipollaBits do
+        # Square the accumulator.
+        v := r * r + d * u * u;
+        u := (r + r) * u;
+        r := v;
+
+        if bit = 1 then
+            # Multiply by b + U.
+            v := r * b + u * d;
+            u := r + u * b;
+            r := v;
+        fi;
+    od;
+
+    if u = C.zero and r * r = a then
+        return r;
+    fi;
+
+    return fail;
+end);
+
+# Internal version, gets a context instead of the field; this can
+# be used to test the different methods by creating the context
+# with the two argument operation.
+InstallOtherMethod(FFSqrt, ["IsRecord", "IsMultiplicativeElement"], 
+function(C, a)
+    local x, b, v, m, i;
+
+    if a = C.zero or a = C.one then
+        return a;
+    fi;
+
+    if C.method = "char2" then
+        return a ^ QuoInt(C.q, 2);
+
+    elif C.method = "mod4" then
+        x := a ^ QuoInt(C.q + 1, 4);
+        if x * x = a then
+            return x;
+        fi;
+        return fail;
+
+    elif C.method = "mod8" then
+        x := a ^ QuoInt(C.q + 3, 8);
+        v := x * x;
+
+        if v = a then
+            return x;
+        fi;
+        if v <> -a then
+            return fail;
+        fi;
+
+        # Here s = 2, so powers[1] has order 4.
+        FFSqrtTSData(C);
+        x := x * C.powers[1];
+
+        if x * x = a then
+            return x;
+        fi;
+        return fail;
+
+    elif C.method = "cipolla" then
+        return FFSqrtCipolla(C, a);
+    fi;
+
+    # Tonelli-Shanks.
+    #
+    # One exponentiation gives both:
+    #   x = a^((t+1)/2)
+    #   b = a^t
+    v := a ^ QuoInt(C.t - 1, 2);
+    x := a * v;
+    b := x * v;
+    m := C.s;
+
+    while b <> C.one do
+        # Find the least i such that b^(2^i) = 1.
+        v := b;
+        i := 0;
+        while v <> C.one and i < m do
+            v := v * v;
+            i := i + 1;
+        od;
+
+        if i = m then
+            # For a nonsquare, the initial b has order 2^s.
+            return fail;
+        fi;
+
+        # Delay preprocessing until a correction is actually needed.
+        FFSqrtTSData(C);
+
+        # With c the cached primitive 2^s-th root of unity,
+        # the correcting factor is c^(2^(s-i-1)).
+        x := x * C.powers[C.s - i];
+        b := b * C.powers[C.s - i + 1];
+        m := i;
+    od;
+
+    return x;
+end);
+InstallMethod(FFSqrt, ["IsField and IsFinite", "IsMultiplicativeElement"], 
+function(F, a)
+  return FFSqrt(FFSqrtContext(F), a);
+end);
+

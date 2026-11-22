@@ -1,6 +1,11 @@
      Important changes between versions of StandardFF
      ================================================
 
+1.0 -> 1.1
+   - Efficient square roots in finite fields using algorithms by
+     Tonelli-Shanks or Cipolla.
+   - Added missing methods for \in and IsSubset.
+
 0.9.4 -> 1.0
    - Support the move of the code for 'Dlog'/'DLogShanks' to the GAP
      library.
