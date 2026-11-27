@@ -1231,8 +1231,15 @@ function(F, method)
             C.method := "cipolla";
         else
             C.method := "tonelli";
-            FFSqrtTSData(C);
         fi;
+    fi;
+
+    # FFSqrtContext(F) is an attribute, so its value is immutable: compute
+    # here all data which FFSqrt may need later, nothing is cached lazily.
+    if C.method in ["mod8", "tonelli"] then
+        FFSqrtTSData(C);
+    elif C.method = "cipolla" then
+        FFSqrtCipollaBits(C);
     fi;
 
     return C;
@@ -1265,9 +1272,24 @@ InstallGlobalFunction("FFSqrtTSData", function(C)
     C.powers := P;
 end);
 
+# helper for case Cipolla: binary digits of (q+1)/2, most significant first
+InstallGlobalFunction("FFSqrtCipollaBits", function(C)
+    local n, bits;
+    if IsBound(C.cipollaBits) then
+        return;
+    fi;
+    n := QuoInt(C.q + 1, 2);
+    bits := [];
+    while n > 0 do
+        Add(bits, n mod 2);
+        n := QuoInt(n, 2);
+    od;
+    C.cipollaBits := Reversed(bits);
+end);
+
 # helper for case Cipolla
 InstallGlobalFunction("FFSqrtCipolla", function(C, a)
-    local b, d, n, bits, bit, r, u, v;
+    local b, d, bit, r, u, v;
 
     # The public wrapper handles a = 0.
     repeat
@@ -1279,16 +1301,7 @@ InstallGlobalFunction("FFSqrtCipolla", function(C, a)
         fi;
     until d ^ C.half = -C.one;
 
-    # Cache binary digits of (q+1)/2, most significant first.
-    if not IsBound(C.cipollaBits) then
-        n := QuoInt(C.q + 1, 2);
-        bits := [];
-        while n > 0 do
-            Add(bits, n mod 2);
-            n := QuoInt(n, 2);
-        od;
-        C.cipollaBits := Reversed(bits);
-    fi;
+    # binary digits of (q+1)/2, computed when C was created
 
     # Accumulator r + u*U, where U^2 = d.
     r := C.one;

@@ -43,6 +43,7 @@ DeclareAttribute("FFSqrtContext", IsField and IsFinite);
 DeclareOperation("FFSqrtContext", [IsField and IsFinite, IsString]);
 DeclareGlobalFunction("FFSqrtTSData");
 DeclareGlobalFunction("FFSqrtCipolla");
+DeclareGlobalFunction("FFSqrtCipollaBits");
 
 
 
