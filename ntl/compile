@@ -1,0 +1,5 @@
+g++ -O3 -o findirr findirr.cc -lntl
+g++ -O3 -o findstdirrGF2 findstdirrGF2.cc -lntl
+g++ -O3 -o findstdirrGFp findstdirrGFp.cc -lntl
+g++ -O3 -o isirrGFp isirrGFp.cc -l ntl
+g++ -O3 -o isirrGFq isirrGFq.cc -l ntl
