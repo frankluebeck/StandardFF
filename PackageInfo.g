@@ -7,7 +7,7 @@ SetPackageInfo( rec(
 
 PackageName := "StandardFF",
 Subtitle := "Standard finite fields and cyclic generators",
-Version := "1.1",
+Version := "1.2.dev",
 Date := "03/12/2026",
 
 Persons := [
