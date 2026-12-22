@@ -21,7 +21,7 @@ m</M> then  the tower  basis of  the field with  <M>p^n</M> elements  is a
 subset of  the tower  basis of  the field  with <M>p^m</M>  elements. (See
 <Cite Key="StdFFCyc" /> for more details.)
 <P/>
-Expressing elements as linear combination of the tower basis we define
+Expressing elements as linear combinations of the tower basis we define
 a bijection from the elements in the field of order <M>p^n</M> to the
 range <C>[0..p^n-1]</C>; we call the number assigned to an element its
 <E>Steinitz number</E>.
@@ -33,7 +33,7 @@ this a <E>Steinitz pair</E>).
 <P/>
 Since arithmetic  in simple  algebraic extensions  is more  efficient than
 in  iterated extensions  we  construct the  fields  recursively as  simple
-extensions, and  including information about  the base change  between the
+extensions, and  include information about  the base change  between the
 tower basis and the basis given by the powers of the generator.
 </Section>
 

@@ -105,7 +105,7 @@ this package.
 <Section Label="sec:nondoc">
 <Heading>Undocumented features</Heading>
 We mention some features of this package which may be temporary, vanish or
-changed.
+change.
 <P/>
 A   directory  <F>ntl</F>   contains  some   simple  standalone   programs
 which  use  the  library  NTL  <Cite  Key="NTL"/>.  There  is  a  function
