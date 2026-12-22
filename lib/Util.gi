@@ -11,7 +11,7 @@
 ##  <Oper Name="InvModCoeffs" Arg="fcoeffs, gcoeffs" />
 ##  <Returns>a list of <K>fail</K></Returns>
 ##  <Description>
-##  The arguments <A>fcoeffs</A> and <A>gcoeffs</A> are coeffient lists of two
+##  The arguments <A>fcoeffs</A> and <A>gcoeffs</A> are coefficient lists of two
 ##  polynomials <M>f</M> and <M>g</M>.
 ##  This operation returns  the coefficient list of  the inverse <M>f^{-1}</M>
 ##  modulo  <M>g</M>, if  <M>f</M> and  <M>g</M> are  coprime, and <K>fail</K>
@@ -117,7 +117,7 @@ end);
 ##  <K>false</K> as  second argument.  The return value  is a  pair <C>[serec,
 ##  lk]</C>  where <C>serec</C>  is  a  record which  collects  data from  the
 ##  previous  calls of  the  function  and <C>lk</C>  is  a  row vector  which
-##  expresses  <A>v</A> as  linear combination  of the  vectors from  previous
+##  expresses  <A>v</A> as  a linear combination  of the  vectors from  previous
 ##  calls,  or <K>fail</K>  if there  is no  such linear  combination. In  the
 ##  latter  case  the  data  in  the record  is  extended  with  the  linearly
 ##  independent vector <C>v</C>.
@@ -615,7 +615,7 @@ fi; # end if not defined in GAP library
 ##  <Description>
 ##  The arguments  must be a  finite field <A>K</A>, a  polynomial <A>cpol</A>
 ##  over  <A>K</A>  (or its  coefficient  list)  and  the order  <A>qq</A>  of
-##  a  subfield  of   <A>K</A>.  The  polynomial  must   have  coeffcients  in
+##  a  subfield  of   <A>K</A>.  The  polynomial  must   have  coefficients  in
 ##  the  subfield  with <A>qq</A>  elements,  must  be irreducible  over  this
 ##  subfield and  split into linear  factors over <A>K</A>. The  function <Ref
 ##  Func="FindConjugateZeroes"/> returns the list  of zeroes of <A>cpol</A> in

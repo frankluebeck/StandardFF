@@ -298,7 +298,7 @@ end);
 ##  <Returns>a polynomial of degree <A>r</A></Returns>
 ##  <Description>
 ##  The   arguments   are   a   prime  <A>p</A>   and   a   positive   integer
-##  <A>n</A>.   The   function  <Ref   Func="FF"/>   (or   its  synomym   <Ref
+##  <A>n</A>.   The   function  <Ref   Func="FF"/>   (or   its  synonym   <Ref
 ##  Func="StandardFiniteField"/>)  is  one  of  the  main  functions  of  this
 ##  package.   It   returns   a   standardized   field   <C>F</C>   of   order
 ##  <M><A>p</A>^{<A>n</A>}</M>. It  is  implemented  as  a   simple  extension

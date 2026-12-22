@@ -15,7 +15,7 @@
 ##  <Func Name="AllPrimitiveRootsCANFACT" Arg=""/>
 ##  <Func Name="AllFieldsWithConwayPolynomial" Arg='["ConwayGen",]["MiPo"]'/>
 ##  <Description>
-##  These function  compute all fields  in some range, sometimes  with further
+##  These functions  compute all fields  in some range, sometimes  with further
 ##  data. All functions  return a list with some timings  and print a log-file
 ##  in the current directory.
 ##  <P/> 
@@ -26,7 +26,7 @@
 ##  <P/> 
 ##  <Ref  Func="AllFF"/> computes  all  <C>FF(p,i)</C> for  <M>1  \leq i  \leq
 ##  <A>bound</A></M>. When  the previous  function was  called before  for the
-##  same range, this function spends most of its time by computing the minimal
+##  same range, this function spends most of its time computing the minimal
 ##  polynomials of the standardized primitive elements of <C>FF(p,i)</C>.
 ##  <P/>
 ##  <Ref Func="AllPrimitiveRoots"/> computes  the standardized primitive roots

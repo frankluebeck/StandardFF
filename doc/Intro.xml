@@ -52,7 +52,7 @@ Func="StandardValuesBrauerCharacter"/>,   provided  the   relevant  Conway
 polynomials are known.
 <P/>
 The article  <Cite Key="StdFFCyc"/> also defines  a standardized embedding
-of  &GAP;s  finite  fields   constructed  with  <Ref  BookName="Reference"
+of  &GAP;'s  finite  fields   constructed  with  <Ref  BookName="Reference"
 Func="GF"/>   into   the   algebraic    closure   of   the   prime   field
 <M>\mathbb{F}_p</M>  constructed   here.  This  is  available   with  <Ref
 Func="StandardIsomorphismGF"/>.
